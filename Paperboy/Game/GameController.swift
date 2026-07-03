@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import SpriteKit
 import Observation
 
 enum GamePlayState {
@@ -90,24 +91,29 @@ final class GameController {
     func begin() {
         state = .playing
         scene?.isPaused = false
+        AudioManager.shared.playMusic(.gameplay)
     }
 
     func pause() {
         guard state == .playing else { return }
         state = .paused
         scene?.isPaused = true
+        AudioManager.shared.pauseMusic()
     }
 
     func resume() {
         guard state == .paused else { return }
         state = .playing
         scene?.isPaused = false
+        AudioManager.shared.resumeMusic()
     }
 
     func retry() {
         resetCounters()
         scene?.restart()
         state = .playing
+        scene?.isPaused = false
+        AudioManager.shared.playMusic(.gameplay, restart: true)
     }
 
     /// Called by the scene when the run ends. Computes rewards from the final counters.
@@ -138,5 +144,7 @@ final class GameController {
         )
         state = completed ? .won : .lost
         scene?.isPaused = true
+        AudioManager.shared.stopMusic()
+        AudioManager.shared.play(completed ? .win : .lose)
     }
 }

@@ -24,6 +24,7 @@ struct SettingsView: View {
             Section("Feedback") {
                 Toggle("Haptics", isOn: $profile.hapticsEnabled)
                 Toggle("Sound Effects", isOn: $profile.soundEnabled)
+                Toggle("Music", isOn: $profile.musicEnabled)
             }
 
             Section("How to Play") {
@@ -41,12 +42,18 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
-        .onChange(of: settingsSnapshot) { try? context.save() }
+        .onChange(of: settingsSnapshot) {
+            // Apply audio preferences immediately (toggling music stops/starts it live).
+            AudioManager.shared.isSoundEnabled = profile.soundEnabled
+            AudioManager.shared.isMusicEnabled = profile.musicEnabled
+            try? context.save()
+        }
     }
 
     /// Any change to a persisted toggle triggers a save.
     private var settingsSnapshot: [Bool] {
         [profile.reduceMotion, profile.largeText, profile.highContrast,
-         profile.leftHandedControls, profile.hapticsEnabled, profile.soundEnabled]
+         profile.leftHandedControls, profile.hapticsEnabled, profile.soundEnabled,
+         profile.musicEnabled]
     }
 }

@@ -53,6 +53,10 @@ struct GamePlayView: View {
         .onChange(of: controller.state) { _, newState in
             if newState == .won || newState == .lost { applyResult() }
         }
+        .onDisappear {
+            // Back to the title music when leaving gameplay.
+            AudioManager.shared.playMusic(.menu)
+        }
     }
 
     // MARK: - Setup
@@ -63,6 +67,10 @@ struct GamePlayView: View {
 
         controller.configure(route: route, profile: profile)
         controller.onExit = { dismiss() }
+
+        // Mirror audio preferences before the scene starts its music.
+        AudioManager.shared.isSoundEnabled = profile.soundEnabled
+        AudioManager.shared.isMusicEnabled = profile.musicEnabled
 
         let newScene = DeliveryScene(size: size == .zero ? CGSize(width: 390, height: 844) : size)
         newScene.scaleMode = .resizeFill

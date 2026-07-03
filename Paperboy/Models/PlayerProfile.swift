@@ -32,6 +32,7 @@ final class PlayerProfile {
     var largeText: Bool
     var hapticsEnabled: Bool
     var soundEnabled: Bool
+    var musicEnabled: Bool = true
     var highContrast: Bool
     var leftHandedControls: Bool
 
@@ -52,6 +53,7 @@ final class PlayerProfile {
         self.largeText = false
         self.hapticsEnabled = true
         self.soundEnabled = true
+        self.musicEnabled = true
         self.highContrast = false
         self.leftHandedControls = false
         self.routeRecords = []

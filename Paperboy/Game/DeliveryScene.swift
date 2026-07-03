@@ -11,6 +11,7 @@
 import SpriteKit
 import UIKit
 import QuartzCore
+import SwiftUI
 
 /// A single moving actor in the world (subscriber, obstacle, paper or pickup).
 final class GameEntity: SKSpriteNode {
@@ -115,7 +116,6 @@ final class DeliveryScene: SKScene {
         leftVergeX = roadLeft * 0.5
         rightVergeX = roadRight + (size.width - roadRight) * 0.5
 
-        baseScroll = 250 * controller.bikeSpeed * n == n ? 250 : 250 // placeholder, set below
         baseScroll = 250 * controller.bikeSpeed * route.weather.speedFactor
 
         // Road surface
@@ -154,7 +154,7 @@ final class DeliveryScene: SKScene {
         player.position = CGPoint(x: size.width / 2, y: playerY)
         player.zPosition = 10
         player.removeAllChildren()
-        let bikeLabel = SKLabelNode(text: controller.route.difficulty >= 0 ? profileBikeEmoji() : "🚲")
+        let bikeLabel = SKLabelNode(text: profileBikeEmoji())
         bikeLabel.fontSize = 40
         bikeLabel.verticalAlignmentMode = .center
         bikeLabel.horizontalAlignmentMode = .center
@@ -448,6 +448,7 @@ final class DeliveryScene: SKScene {
             controller.missed += 1
             controller.combo = 0
             markResolved(sub, success: false)
+            AudioManager.shared.play(.miss)
         }
     }
 
@@ -468,6 +469,7 @@ final class DeliveryScene: SKScene {
         controller.score += points
         markResolved(sub, success: true)
         popScore("+\(points)", at: sub.position, color: .green)
+        AudioManager.shared.play(.deliver)
         haptic(.medium)
     }
 
@@ -490,6 +492,7 @@ final class DeliveryScene: SKScene {
             slipTimer = 0.8
             slipVelocity = CGFloat.random(in: -160...160)
             targetX = player.position.x
+            AudioManager.shared.play(.slip)
             haptic(.light)
         } else {
             crash()
@@ -501,6 +504,7 @@ final class DeliveryScene: SKScene {
         controller.combo = 0
         invulnTimer = 1.3
         brakeTimer = 0.6
+        AudioManager.shared.play(.crash)
         haptic(.heavy)
         if !controller.reduceMotion {
             let shake = SKAction.sequence([
@@ -521,6 +525,7 @@ final class DeliveryScene: SKScene {
         pickup.hit = true
         controller.papersLeft = min(controller.capacity, controller.papersLeft + max(4, controller.capacity / 2))
         popScore("📰", at: pickup.position, color: .yellow)
+        AudioManager.shared.play(.pickup)
         pickup.removeFromParent()
         pickup.position.y = -200 // ensure it is culled next pass
     }
@@ -564,6 +569,7 @@ final class DeliveryScene: SKScene {
         paper.addChild(label)
         addChild(paper)
         papers.append(paper)
+        AudioManager.shared.play(.throwPaper)
         haptic(.light)
     }
 
@@ -601,7 +607,7 @@ final class DeliveryScene: SKScene {
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         defer { resetTouch() }
-        guard let touch = touches.first, let start = touchStart else { return }
+        guard let touch = touches.first, touchStart != nil else { return }
         let loc = touch.location(in: self)
         let duration = CACurrentMediaTime() - touchStartTime
         // Quick tap with little movement = throw a paper toward the tapped side.

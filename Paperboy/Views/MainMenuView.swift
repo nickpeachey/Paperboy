@@ -74,6 +74,12 @@ struct MainMenuView: View {
             }
         }
         .dynamicTypeSize(profile.largeText ? .accessibility2 : .large)
+        .onAppear {
+            // Mirror persisted audio preferences and start the title music.
+            AudioManager.shared.isSoundEnabled = profile.soundEnabled
+            AudioManager.shared.isMusicEnabled = profile.musicEnabled
+            AudioManager.shared.playMusic(.menu)
+        }
     }
 
     private func menuLabel(_ title: String, systemImage: String, tint: Color) -> some View {

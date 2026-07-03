@@ -60,7 +60,7 @@ struct NeighborhoodSelectView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text("Requires \(neighborhood.requiredReputation) reputation")
                 .font(.caption)
-                .foregroundStyle(hasRep ? .secondary : .red)
+                .foregroundStyle(hasRep ? Color.secondary : Color.red)
             Button {
                 unlock(neighborhood)
             } label: {
