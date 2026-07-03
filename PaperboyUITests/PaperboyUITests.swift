@@ -2,7 +2,7 @@
 //  PaperboyUITests.swift
 //  PaperboyUITests
 //
-//  Created by nickpeachey on 03/07/2026.
+//  UI automation for the Delivery Rush menu flow.
 //
 
 import XCTest
@@ -10,32 +10,41 @@ import XCTest
 final class PaperboyUITests: XCTestCase {
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
+    /// Launches the app, verifies the main menu, and navigates into route selection.
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
+    func testMainMenuToRouteSelect() throws {
         let app = XCUIApplication()
         app.launch()
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
+        // Main menu is visible.
+        XCTAssertTrue(app.staticTexts["Delivery Rush"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Play"].exists)
+        XCTAssertTrue(app.buttons["Garage"].exists)
+        XCTAssertTrue(app.buttons["Settings"].exists)
+
+        // Navigate to route selection; starter neighborhood should be listed.
+        app.buttons["Play"].tap()
+        XCTAssertTrue(app.navigationBars["Select Route"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Sunnyside Suburb"].waitForExistence(timeout: 5))
+    }
+
+    /// Garage lists the starter bike and upgrade rows.
+    @MainActor
+    func testGarageShowsBikesAndUpgrades() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        app.buttons["Garage"].tap()
+        XCTAssertTrue(app.navigationBars["Garage"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Rusty Cruiser"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Speed"].exists)
     }
 
     @MainActor
     func testLaunchPerformance() throws {
-        // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {
             XCUIApplication().launch()
         }
